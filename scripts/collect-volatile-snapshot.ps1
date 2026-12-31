@@ -6,6 +6,8 @@ Capture a limited Windows lab snapshot before or after a controlled restart.
 New portfolio example reconstructed after the 2026 hands-on lab. It has not been
 rerun in the historical VM in this form. It is NOT a full RAM acquisition and
 never captures another user's system without authorization.
+Each phase requires a new directory. If it already exists, the script stops
+without modifying prior evidence. Choose a new OutputRoot for another run.
 .EXAMPLE
 .\collect-volatile-snapshot.ps1 -Phase Before -OutputRoot C:\PrivateEvidence
 .\collect-volatile-snapshot.ps1 -Phase After -OutputRoot C:\PrivateEvidence
@@ -19,7 +21,15 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $folder = Join-Path $OutputRoot $Phase
-New-Item -ItemType Directory -Path $folder -Force | Out-Null
+# Never reuse an existing phase, even if it contains only a partial capture.
+if (Test-Path -LiteralPath $folder) {
+  throw "Evidence directory already exists: $folder. Choose a new OutputRoot; existing evidence was not modified."
+}
+if (-not (Test-Path -LiteralPath $OutputRoot -PathType Container)) {
+  New-Item -ItemType Directory -Path $OutputRoot -ErrorAction Stop | Out-Null
+}
+# Do not use -Force: fail if another collection created this folder meanwhile.
+New-Item -ItemType Directory -Path $folder -ErrorAction Stop | Out-Null
 
 @(
   "Local Time: $([DateTimeOffset]::Now.ToString('o'))"
@@ -54,12 +64,25 @@ if ($IncludeClipboard) {
   Get-Clipboard | Out-File -LiteralPath (Join-Path $folder 'Clipboard.txt') -Encoding UTF8
 }
 
-# Enumerate input files BEFORE generating SHA256_Manifest.csv to avoid self-hashing.
-$files = @(Get-ChildItem -LiteralPath $folder -File)
-$files | ForEach-Object {
+# Hash only the expected output files from this capture, never a manifest or
+# unrelated files. A missing artifact stops the script before a manifest is saved.
+$artifactNames = @(
+  'SystemTime.txt'
+  'LoggedOnUsers.txt'
+  'NetworkConnections.txt'
+  'MappedDrives.txt'
+  'RunningProcesses.csv'
+  'SessionHistory.csv'
+)
+if ($IncludeClipboard) { $artifactNames += 'Clipboard.txt' }
+$files = @($artifactNames | Sort-Object | ForEach-Object {
+  Get-Item -LiteralPath (Join-Path $folder $_) -ErrorAction Stop
+})
+$manifest = @($files | ForEach-Object {
   $sha = Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256
   [pscustomobject]@{ FileName = $_.Name; SHA256 = $sha.Hash }
-} | Export-Csv -LiteralPath (Join-Path $folder 'SHA256_Manifest.csv') -NoTypeInformation -Encoding UTF8
+})
+$manifest | Export-Csv -LiteralPath (Join-Path $folder 'SHA256_Manifest.csv') -NoTypeInformation -Encoding UTF8 -NoClobber
 
 Write-Host "Saved limited snapshot in $folder"
 Write-Warning 'This changes live state and is not a complete forensic memory capture.'
