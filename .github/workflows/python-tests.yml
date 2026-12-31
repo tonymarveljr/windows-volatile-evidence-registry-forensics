@@ -1,4 +1,4 @@
-name: Python Registry comparator tests
+name: Portfolio utility tests
 on:
   push:
   pull_request:
@@ -16,3 +16,10 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Check synthetic sample comparison
         run: python scripts/compare_registry_exports.py examples/registry-before-synthetic.csv examples/registry-after-synthetic.csv
+  snapshot-regression:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Windows PowerShell 5.1 synthetic snapshot regression checks
+        shell: powershell
+        run: .\tests\test-collect-volatile-snapshot.ps1
