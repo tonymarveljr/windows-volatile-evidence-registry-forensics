@@ -146,3 +146,7 @@ Run the snapshot collector regression checks using Windows PowerShell 5.1 from t
 This was a controlled academic learning experiment, not a real incident or validated forensic benchmark. Collecting live evidence changes system state. A clipboard capture may itself overwrite the prior data. Process counts are not process identities; connection counts are not socket histories; Notepad dump sizes do not show which bytes differed. Registry metadata suggests application presence but is not conclusive proof of precise installation timing. This documentation is original portfolio writing based on learning in CYB/451 Computer Forensics Lab at the University of Phoenix. The submitted assignment and copyrighted course content are excluded. See [methodology and source handling](docs/methodology.md).
 
 **Use on authorized systems only.** Keep raw clipboard, process, logon, network, and software inventory artifacts private and review all future screenshots before publication.
+
+## License
+
+The original reusable scripts, tests, continuous integration workflows, and synthetic example fixtures are licensed under the [MIT License](LICENSE-CODE.txt), to the extent the applicable rights may be granted. Portfolio documentation, historical findings, evidence registers, screenshots, and third-party material are outside that grant. See [Licensing and third-party material](LICENSING.md) for the precise scope.
