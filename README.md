@@ -1,12 +1,28 @@
 # Windows 11 Volatile Evidence & Registry Forensics
 
-**Live-response comparison, process-memory acquisition, and Windows Registry change analysis in a controlled VM.**
+[![Portfolio utility tests](https://github.com/tonymarveljr/windows-volatile-evidence-registry-forensics/actions/workflows/python-tests.yml/badge.svg?branch=main)](https://github.com/tonymarveljr/windows-volatile-evidence-registry-forensics/actions/workflows/python-tests.yml)
 
-> **Portfolio reconstruction of a November 9, 2026 lab.** Findings and screenshots come from my completed hands-on experiment. This independently written project is not an upload of my university submission, licensed instructions, complete memory dumps, or raw Registry inventories. The reusable helper scripts were authored separately afterward and are identified as such.
+Controlled Windows 11 laboratory investigation of live-response artifacts, process-memory snapshots, and installed-software Registry changes before and after a restart and a separate software installation.
 
-## Objective
+> **Project scope:** Findings and screenshots are from a completed hands-on experiment on November 9, 2026, as part of CYB/451 Computer Forensics Lab. The post-lab utilities are portfolio examples; the collector improvements and automated regression checks were developed with AI assistance. The university submission, licensed instructions, raw dumps, and full Registry inventories are not published.
 
-Compare selected live Windows artifacts before shutdown and after restart, then investigate software installation evidence in Registry Uninstall entries. Interpret each observation within the limitations of its acquisition method.
+## Project at a glance
+
+- **Windows artifact analysis:** Compared boot and login times, processes, network connection counts, session history, clipboard characteristics, and Notepad process dumps.
+- **Registry investigation:** Compared installed-software inventories containing 21 and 22 entries and documented the added Adobe Acrobat entry without treating Registry metadata as proof of precise installation time.
+- **Reproducible validation:** Five Python comparator tests and four Windows PowerShell 5.1 snapshot regression scenarios passed in GitHub Actions. These validate the post-lab utilities with synthetic inputs, not the historical memory acquisition.
+
+## Technical competencies
+
+| Area | Demonstrated work |
+| --- | --- |
+| Windows administration and troubleshooting | PowerShell, process and network inspection, system and session information |
+| Digital forensics | Volatile artifact comparison, process-memory acquisition, Registry Uninstall entry analysis |
+| Evidence handling | SHA-256 manifests, private evidence retention, sanitized summaries, and documented limitations |
+| Automation and validation | Python CSV comparison, PowerShell collector safeguards, synthetic fixtures, unit and regression tests |
+| Technical documentation | Repeatable procedures, evidence registers, and clear distinctions between observed facts and interpretation |
+
+[Recorded results](#observed-results) · [Registry finding](#registry-finding) · [Evidence integrity and code](#evidence-integrity-and-code) · [Detailed findings](docs/findings.md)
 
 ## Environment
 
@@ -68,7 +84,7 @@ The `scripts/` directory contains **new post-lab utility examples**, not copies 
 
 - `compare_registry_exports.py` compares original-format installed-software CSVs. Tested against the reviewed original CSVs and with offline Python unit tests.
 - `export-installed-software.ps1` illustrates enumerating three Uninstall Registry locations. **Not independently executed in the historical Windows VM in this refactored form.**
-- `collect-volatile-snapshot.ps1` illustrates a limited live snapshot for an authorized Windows lab. **Not independently executed in the historical Windows VM in this refactored form.** No full RAM acquisition is performed. Each `Before` or `After` phase requires a fresh directory. If it already exists, the collector stops without modifying prior evidence. Choose a new output root for repeat experiments. The SHA-256 manifest covers only the expected artifacts from the current capture.
+- `collect-volatile-snapshot.ps1` illustrates a limited live snapshot for an authorized Windows lab. **Not independently executed in the historical Windows VM in this refactored form.** Tested through synthetic Windows PowerShell regression checks. No full RAM acquisition is performed. Each `Before` or `After` phase requires a fresh directory. If it already exists, the collector stops without modifying prior evidence. Choose a new output root for repeat experiments. The SHA-256 manifest covers only the expected artifacts from the current capture.
 
 Run the comparator against **synthetic example files** (not genuine lab evidence):
 
