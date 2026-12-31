@@ -68,7 +68,7 @@ The `scripts/` directory contains **new post-lab utility examples**, not copies 
 
 - `compare_registry_exports.py` compares original-format installed-software CSVs. Tested against the reviewed original CSVs and with offline Python unit tests.
 - `export-installed-software.ps1` illustrates enumerating three Uninstall Registry locations. **Not independently executed in the historical Windows VM in this refactored form.**
-- `collect-volatile-snapshot.ps1` illustrates a limited live snapshot for an authorized Windows lab. **Not independently executed in the historical Windows VM in this refactored form.** No full RAM acquisition is performed.
+- `collect-volatile-snapshot.ps1` illustrates a limited live snapshot for an authorized Windows lab. **Not independently executed in the historical Windows VM in this refactored form.** No full RAM acquisition is performed. Each `Before` or `After` phase requires a fresh directory. If it already exists, the collector stops without modifying prior evidence. Choose a new output root for repeat experiments. The SHA-256 manifest covers only the expected artifacts from the current capture.
 
 Run the comparator against **synthetic example files** (not genuine lab evidence):
 
@@ -86,6 +86,12 @@ Run the cross-platform Python unit tests without third-party dependencies:
 
 ```powershell
 python -m unittest discover -s tests -v
+```
+
+Run the snapshot collector regression checks using Windows PowerShell 5.1 from the repository root. These checks use synthetic command outputs and verify fresh-phase manifests, optional clipboard capture, and rejection of existing phase directories. They do not repeat the historical VM experiment.
+
+```powershell
+.\tests\test-collect-volatile-snapshot.ps1
 ```
 
 ## Project layout
@@ -115,7 +121,8 @@ python -m unittest discover -s tests -v
 │   ├── export-installed-software.ps1
 │   └── collect-volatile-snapshot.ps1
 └── tests/
-    └── test_compare_registry_exports.py
+    ├── test_compare_registry_exports.py
+    └── test-collect-volatile-snapshot.ps1
 ```
 
 ## Limitations, provenance, and privacy
